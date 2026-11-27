@@ -10,11 +10,27 @@ import { API_URL } from '../../config';
 // Helper for currency formatting
 const money = (n) => `₹${Number(n ?? 0).toFixed(2)} `;
 
+// Helper for DD/MM/YYYY date formatting
+const formatDateDMY = (dateInput) => {
+    if (!dateInput) return '';
+    if (typeof dateInput === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(dateInput)) {
+        const [y, m, d] = dateInput.split('-');
+        return `${d}/${m}/${y}`;
+    }
+    const dObj = new Date(dateInput);
+    if (isNaN(dObj.getTime())) return '';
+    const day = String(dObj.getDate()).padStart(2, '0');
+    const month = String(dObj.getMonth() + 1).padStart(2, '0');
+    const year = dObj.getFullYear();
+    return `${day}/${month}/${year}`;
+};
+
 export default function Invoice() {
     const navigate = useNavigate();
     const [startDate, setStartDate] = useState('');
     const [endDate, setEndDate] = useState('');
-    const [margin, setMargin] = useState(''); // Margin Input State
+    const [margin, setMargin] = useState(''); // Holding Charge Input State
+    const [depositAmount, setDepositAmount] = useState(''); // Deposit Amount Input State
     const [orders, setOrders] = useState([]);
     const [loading, setLoading] = useState(false);
     const [generated, setGenerated] = useState(false);
@@ -114,7 +130,7 @@ export default function Invoice() {
         setFilterStats({
             total: orders.length,
             matched: filtered.length,
-            range: `${start.toLocaleDateString()} to ${end.toLocaleDateString()}`
+            range: `${formatDateDMY(start)} to ${formatDateDMY(end)}`
         });
 
         console.log("Filtered orders count:", filtered.length);
@@ -154,7 +170,7 @@ export default function Invoice() {
                 exitValue,
                 netPnl,
                 totalBrokerage: finalBrokerage,
-                date: new Date(order.closed_at || order.updatedAt || order.createdAt || order.placed_at || order.updated_at).toLocaleDateString()
+                date: formatDateDMY(order.closed_at || order.updatedAt || order.createdAt || order.placed_at || order.updated_at)
             };
         });
 
@@ -266,7 +282,7 @@ export default function Invoice() {
                         <button onClick={() => navigate(-1)} className="p-2 hover:bg-[var(--bg-secondary)] rounded-full">
                             <ArrowLeft className="w-5 h-5" />
                         </button>
-                        <h1 className="text-xl font-bold">Generate Tax Invoice</h1>
+                        <h1 className="text-xl font-bold">Generate Invoice</h1>
                     </div>
 
                     <div className="space-y-4">
@@ -296,14 +312,26 @@ export default function Invoice() {
                             </div>
                         </div>
 
-                        {/* Margin Input */}
+                        {/* Holding Charge Input */}
                         <div>
-                            <label className="block text-sm font-medium text-[var(--text-secondary)] mb-1">Margin Used ( ₹ )</label>
+                            <label className="block text-sm font-medium text-[var(--text-secondary)] mb-1">Holding Charge ( ₹ )</label>
                             <input
                                 type="number"
                                 value={margin}
                                 onChange={(e) => setMargin(e.target.value)}
-                                placeholder="Enter Margin Amount"
+                                placeholder="Enter Holding Charge"
+                                className="w-full bg-[var(--bg-input)] border border-[var(--border-color)] rounded-lg py-2 px-4 text-[var(--text-primary)] focus:ring-2 focus:ring-indigo-500 outline-none"
+                            />
+                        </div>
+
+                        {/* Deposit Amount Input */}
+                        <div>
+                            <label className="block text-sm font-medium text-[var(--text-secondary)] mb-1">Deposit Amount ( ₹ )</label>
+                            <input
+                                type="number"
+                                value={depositAmount}
+                                onChange={(e) => setDepositAmount(e.target.value)}
+                                placeholder="Enter Deposit Amount"
                                 className="w-full bg-[var(--bg-input)] border border-[var(--border-color)] rounded-lg py-2 px-4 text-[var(--text-primary)] focus:ring-2 focus:ring-indigo-500 outline-none"
                             />
                         </div>
@@ -351,11 +379,11 @@ export default function Invoice() {
                 {/* Header */}
                 <div className="flex justify-between items-start border-b border-[#e5e7eb] pb-6 mb-6">
                     <div>
-                        <h1 className="text-3xl font-bold text-[#111827] mb-2 tax-invoice">TAX INVOICE</h1>
+                        <h1 className="text-3xl font-bold text-[#111827] mb-2 tax-invoice">INVOICE</h1>
                         <p className="text-[#6b7280]">Statement of Accounts</p>
                         <div className="mt-4 text-xs text-[#4b5563]">
-                            <p><strong>Period:</strong> {new Date(startDate).toLocaleDateString()} to {new Date(endDate).toLocaleDateString()}</p>
-                            <p><strong>Generated On:</strong> {new Date().toLocaleDateString()}</p>
+                            <p><strong>Period:</strong> {formatDateDMY(startDate)} to {formatDateDMY(endDate)}</p>
+                            <p><strong>Generated On:</strong> {formatDateDMY(new Date())}</p>
                         </div>
                     </div>
 
@@ -413,11 +441,18 @@ export default function Invoice() {
                             <span>Brokerage & Charges</span>
                             <span>{money(summary.totalBrokerage)}</span>
                         </div>
-                        {/* Display Margin if entered */}
+                        {/* Display Holding Charge if entered */}
                         {margin && (
                             <div className="flex justify-between text-[#4b5563]">
-                                <span>Margin Used</span>
+                                <span>Holding Charge</span>
                                 <span>{money(margin)}</span>
+                            </div>
+                        )}
+                        {/* Display Deposit Amount if entered */}
+                        {depositAmount && (
+                            <div className="flex justify-between text-[#4b5563]">
+                                <span>Deposit Amount</span>
+                                <span>{money(depositAmount)}</span>
                             </div>
                         )}
                         <div className="flex justify-between text-base font-bold text-[#111827] pt-2 border-t border-[#e5e7eb]">
