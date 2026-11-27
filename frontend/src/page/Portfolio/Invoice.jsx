@@ -31,6 +31,7 @@ export default function Invoice() {
     const [endDate, setEndDate] = useState('');
     const [margin, setMargin] = useState(''); // Holding Charge Input State
     const [depositAmount, setDepositAmount] = useState(''); // Deposit Amount Input State
+    const [showTotalTurnover, setShowTotalTurnover] = useState(false); // Checkbox for Total Turnover
     const [orders, setOrders] = useState([]);
     const [loading, setLoading] = useState(false);
     const [generated, setGenerated] = useState(false);
@@ -336,6 +337,20 @@ export default function Invoice() {
                             />
                         </div>
 
+                        {/* Show Total Turnover Checkbox */}
+                        <div className="flex items-center gap-2 pt-1">
+                            <input
+                                id="showTotalTurnover"
+                                type="checkbox"
+                                checked={showTotalTurnover}
+                                onChange={(e) => setShowTotalTurnover(e.target.checked)}
+                                className="w-4 h-4 accent-[#00B050] rounded cursor-pointer"
+                            />
+                            <label htmlFor="showTotalTurnover" className="text-sm font-medium text-[var(--text-secondary)] cursor-pointer select-none">
+                                Show Total Turnover in Invoice
+                            </label>
+                        </div>
+
                         <button
                             onClick={generateInvoice}
                             disabled={loading}
@@ -433,10 +448,12 @@ export default function Invoice() {
                 {/* Summary Footer */}
                 <div className="mt-6 pt-4 border-t border-[#e5e7eb] flex justify-end">
                     <div className="w-64 space-y-2 text-sm">
-                        <div className="flex justify-between text-[#4b5563]">
-                            <span>Total Turnover</span>
-                            <span>{money(summary.totalTurnover)}</span>
-                        </div>
+                        {showTotalTurnover && (
+                            <div className="flex justify-between text-[#4b5563]">
+                                <span>Total Turnover</span>
+                                <span>{money(summary.totalTurnover)}</span>
+                            </div>
+                        )}
                         <div className="flex justify-between text-[#4b5563]">
                             <span>Brokerage & Charges</span>
                             <span>{money(summary.totalBrokerage)}</span>
